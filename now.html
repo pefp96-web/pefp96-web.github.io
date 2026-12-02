@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f1f3f6"><title>오늘 현황</title>
+<style>body{margin:0;font-family:-apple-system,'Noto Sans KR',sans-serif;background:#f1f3f6;color:#111}h1{margin:16px 16px 0;font-size:26px}.t{margin:2px 16px 12px;color:#777;font-size:13px}.sum{margin:0 12px 12px;background:#fff;border-radius:18px;padding:16px;font-size:15px}.sum b{font-size:34px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 20px}.c{background:#fff;border-radius:16px;padding:14px}.n{font-size:24px;font-weight:700}.n small{font-size:14px;color:#888;font-weight:400}.nm{margin-top:4px;font-size:14px}.bd{display:inline-block;font-size:11px;padding:2px 7px;border-radius:9px;margin-top:6px}.w{background:#fff3dc;color:#b06b00}.x{background:#ffe1e1;color:#c00}.ok{color:#1a9b4b}.e{margin:16px;color:#c00}</style></head><body>
+<h1>오늘</h1><div class="t" id="t">불러오는 중…</div><div id="m"></div>
+<script>
+const API='https://script.google.com/macros/s/AKfycbzd4BnpvDoy-QaQne_a3QDqW0VToOuk-V0evAK9Sa5DX_astV0R41SW548m3rvxesVB_g/exec';
+let k=new URLSearchParams(location.hash.slice(1)).get('k');if(k)localStorage.setItem('k',k);else k=localStorage.getItem('k');
+async function go(){try{const r=await fetch(API+'?json=1&k='+encodeURIComponent(k||''));const d=await r.json();
+document.getElementById('t').textContent=d.시각+' 기준 · 1분마다 갱신';
+const risk=d.채널.reduce((a,c)=>a+(c.금지||0),0);
+let h='<div class="sum"><b>'+d.합+'</b> / '+d.목표+'편 · 위험 '+risk+'건</div><div class="g">';
+for(const c of d.채널){h+='<div class="c"><div class="n '+(c.오늘>=c.목표?'ok':'')+'">'+c.오늘+'<small>/'+c.목표+'</small></div><div class="nm">'+c.이름+'</div>'+(c.금지?'<span class="bd x">위험 '+c.금지+'</span> ':'')+(c.경고?'<span class="bd w">주의 '+c.경고+'</span>':'')+'</div>'}
+document.getElementById('m').innerHTML=h+'</div>';}catch(e){document.getElementById('m').innerHTML='<div class="e">못 불러옴: '+e.message+'</div>'}}
+go();setInterval(go,60000);
+</script></body></html>
