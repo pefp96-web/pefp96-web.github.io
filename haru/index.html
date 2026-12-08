@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F2F7">
+<title>하루기출 · 소방설비기사</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#F2F2F7;--card:#fff;--text:#000;--sub:#8E8E93;--line:#E5E5EA;--blue:#007AFF;--green:#34C759;--red:#FF3B30;--fs:17px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo",sans-serif;font-size:var(--fs);word-break:keep-all;overflow-wrap:anywhere}
+body{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:90px}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+.page{display:none;padding:0 16px}.page.on{display:block}
+.top{padding:54px 4px 6px}
+.date{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.2px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.hero{background:var(--card);border-radius:20px;padding:22px 20px 20px;margin-top:16px}
+.hero .k{color:var(--sub);font-size:15px}
+.hero .n{font-size:48px;font-weight:800;letter-spacing:-1px;margin:4px 0 2px}
+.hero .n small{font-size:20px;font-weight:700;margin-left:2px}
+.hero .s{color:var(--sub);font-size:14px}
+.primary{display:block;width:100%;background:var(--blue);color:#fff;font-weight:700;font-size:17px;border-radius:14px;padding:16px;margin-top:18px}
+.primary:active{opacity:.75}
+.stats{display:flex;gap:10px;margin-top:12px}
+.stat{flex:1;background:var(--card);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:22px;font-weight:800}
+.stat span{color:var(--sub);font-size:13px}
+.sec{color:var(--sub);font-size:13px;margin:26px 16px 8px;font-weight:600}
+.list{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;width:100%;text-align:left;padding:14px 16px;min-height:50px;position:relative}
+.row+.row:before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+.row:active{background:#E5E5EA}
+.row .t{flex:1}
+.row .v{color:var(--sub);margin-right:8px;font-size:15px}
+.chev{width:8px;height:8px;border-right:2px solid #C7C7CC;border-top:2px solid #C7C7CC;transform:rotate(45deg)}
+.seg{display:flex;background:#E3E3E8;border-radius:9px;padding:2px;margin-top:14px}
+.seg button{flex:1;padding:7px 0;font-size:14px;font-weight:600;border-radius:7px;color:#3A3A3C}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:#000}
+.empty{color:var(--sub);text-align:center;padding:40px 0;font-size:15px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(249,249,249,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid #C6C6C8;display:flex;justify-content:center;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.tabbar div{display:flex;max-width:520px;width:100%}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#999}
+.tabbar button.on{color:var(--blue)}
+.tabbar svg{width:26px;height:26px}
+/* 풀이 화면 */
+#quiz{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10;max-width:520px;margin:0 auto}
+#quiz.on{display:flex;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.qbar{display:flex;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;gap:12px}
+.qbar .x{color:var(--blue);font-size:17px}
+.prog{flex:1;height:4px;background:#E3E3E8;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);transition:width .25s}
+.qbar .cnt{color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
+.qbody{flex:1;overflow-y:auto;padding:6px 16px 120px;-webkit-overflow-scrolling:touch}
+.tag{display:inline-block;color:var(--sub);font-size:13px;font-weight:600;margin-bottom:8px}
+.qt{font-size:calc(var(--fs) + 3px);font-weight:700;line-height:1.5;letter-spacing:-.2px}
+.ch{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.c{display:flex;gap:12px;background:var(--card);border-radius:14px;padding:15px 16px;text-align:left;line-height:1.45;border:2px solid transparent;transition:background .15s}
+.c .no{color:var(--sub);font-weight:700;min-width:16px}
+.c.ok{border-color:var(--green);background:#EAF9EE}
+.c.ok .no{color:var(--green)}
+.c.bad{border-color:var(--red);background:#FFEDEC}
+.c.bad .no{color:var(--red)}
+.c.dim{opacity:.45}
+.exp{display:none;margin-top:16px;background:var(--card);border-radius:14px;padding:16px;line-height:1.6;font-size:calc(var(--fs) - 1px)}
+.exp.on{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.exp b{display:block;font-size:15px;margin-bottom:4px}
+.exp .w{color:var(--sub);font-size:14px;margin-top:10px}
+.qfoot{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(242,242,247,0),var(--bg) 30%);display:flex;gap:10px;align-items:center}
+.ic{width:52px;height:52px;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:24px;height:24px}
+.ic.on svg{fill:#FF9500;stroke:#FF9500}
+.qfoot .primary{margin:0;flex:1}
+.qfoot .primary:disabled{background:#C7C7CC}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;font-size:14px;padding:10px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;white-space:nowrap}
+.toast.on{opacity:1}
+.done{text-align:center;padding-top:60px}
+.done .big{font-size:56px;font-weight:800}
+.done p{color:var(--sub);margin-top:6px}
+select,input[type=date]{font:inherit;border:0;background:none;color:var(--sub);text-align:right}
+.note{color:var(--sub);font-size:12px;margin:10px 16px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<section class="page on" id="p-today">
+  <div class="top"><div class="date" id="today"></div><h1>오늘</h1></div>
+  <div class="hero">
+    <div class="k" id="heroK">오늘 풀 문제</div>
+    <div class="n" id="heroN">0<small>문제</small></div>
+    <div class="s" id="heroS"></div>
+    <button class="primary" id="startBtn">시작하기</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="stAcc">-</b><span>정답률</span></div>
+    <div class="stat"><b id="stDays">0일</b><span>연속 학습</span></div>
+    <div class="stat"><b id="stDday">-</b><span>시험까지</span></div>
+  </div>
+  <div class="sec">과목별로 풀기</div>
+  <div class="list" id="subjList"></div>
+</section>
+
+<section class="page" id="p-note">
+  <div class="top"><div class="date">모아 보기</div><h1>노트</h1></div>
+  <div class="seg" id="seg">
+    <button data-k="wrong" class="on">틀린 문제</button>
+    <button data-k="star">별표</button>
+    <button data-k="known">뺀 문제</button>
+  </div>
+  <div id="noteBody"></div>
+</section>
+
+<section class="page" id="p-set">
+  <div class="top"><div class="date">설정</div><h1>설정</h1></div>
+  <div class="sec">시험</div>
+  <div class="list">
+    <div class="row"><span class="t">종목</span>
+      <select id="selTrack"><option value="전기">소방설비기사 전기</option><option value="기계">소방설비기사 기계</option></select></div>
+    <div class="row"><span class="t">시험일</span><input type="date" id="selDate"></div>
+  </div>
+  <div class="sec">학습</div>
+  <div class="list">
+    <div class="row"><span class="t">하루 새 문제</span>
+      <select id="selNew"><option>5</option><option selected>10</option><option>20</option></select></div>
+    <div class="row"><span class="t">글자 크기</span>
+      <select id="selFs"><option value="16">작게</option><option value="17" selected>보통</option><option value="19">크게</option></select></div>
+  </div>
+  <div class="sec">기록</div>
+  <div class="list"><button class="row" id="resetBtn"><span class="t" style="color:var(--red)">학습 기록 지우기</span></button></div>
+  <p class="note">틀린 문제는 1일·3일·7일·14일 뒤에 자동으로 다시 나옵니다(망각곡선). 기록은 이 기기 안에만 저장됩니다.<br>지금 들어 있는 문제는 화면 확인용 예시 15문항입니다.</p>
+</section>
+
+<nav class="tabbar"><div>
+  <button data-p="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>오늘</button>
+  <button data-p="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>노트</button>
+  <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
+</div></nav>
+
+<div id="quiz">
+  <div class="qbar"><button class="x" id="qClose">닫기</button><div class="prog"><i id="qProg"></i></div><span class="cnt" id="qCnt"></span></div>
+  <div class="qbody" id="qBody"></div>
+  <div class="qfoot" id="qFoot">
+    <button class="ic" id="qStar" aria-label="별표"><svg viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
+    <button class="ic" id="qKnow" aria-label="아는 문제로 빼기"><svg viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    <button class="primary" id="qNext" disabled>보기를 고르세요</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// 예시 문항(화면 확인용). 정식판은 회차별 기출 전체로 교체.
+const Q=[
+{id:1,s:"소방원론",t:"common",q:"연소의 3요소에 해당하지 않는 것은?",c:["가연물","산소공급원","점화원","연쇄반응"],a:4,e:"연소의 3요소는 가연물·산소공급원·점화원입니다. 여기에 연쇄반응을 더하면 연소의 4요소가 됩니다.",w:"①②③은 모두 3요소에 들어갑니다."},
+{id:2,s:"소방원론",t:"common",q:"물이 소화약제로 많이 쓰이는 가장 큰 이유로 옳은 것은?",c:["비열과 증발잠열이 크다","전기 전도성이 없다","유류 화재에 효과가 크다","얼지 않는다"],a:1,e:"물은 비열(1 kcal/kg·℃)과 증발잠열(약 539 kcal/kg)이 커서 냉각 효과가 뛰어납니다.",w:"물은 전기가 통하고, 유류 화재엔 연소면 확대 위험이 있으며, 0℃에서 업니다."},
+{id:3,s:"소방원론",t:"common",q:"할론 1301 소화약제의 화학식은?",c:["CF₂ClBr","CF₃Br","C₂F₄Br₂","CH₂ClBr"],a:2,e:"할론 번호는 C·F·Cl·Br 개수 순서입니다. 1301 → C 1, F 3, Cl 0, Br 1 = CF₃Br.",w:"① 1211, ③ 2402, ④ 1011입니다."},
+{id:4,s:"소방원론",t:"common",q:"제3종 분말소화약제의 주성분은?",c:["탄산수소나트륨","탄산수소칼륨","제1인산암모늄","탄산수소칼륨과 요소"],a:3,e:"제3종 분말은 제1인산암모늄(NH₄H₂PO₄)이 주성분이며 A·B·C급 화재에 모두 쓸 수 있습니다.",w:"① 제1종, ② 제2종, ④ 제4종입니다."},
+{id:5,s:"전기 구조원리",t:"전기",q:"자동화재탐지설비의 하나의 경계구역 면적과 한 변의 길이 기준으로 옳은 것은? (예외 조건 제외)",c:["500㎡ 이하, 50m 이하","600㎡ 이하, 50m 이하","600㎡ 이하, 60m 이하","1,000㎡ 이하, 50m 이하"],a:2,e:"하나의 경계구역 면적은 600㎡ 이하, 한 변의 길이는 50m 이하로 합니다(주된 출입구에서 내부 전체가 보이면 1,000㎡ 이하 가능).",w:"1,000㎡는 내부가 한눈에 보일 때만 쓰는 예외입니다."},
+{id:6,s:"전기 구조원리",t:"전기",q:"복도 및 통로에 1종 또는 2종 연기감지기를 설치하는 기준은?",c:["보행거리 20m마다 1개 이상","보행거리 30m마다 1개 이상","수평거리 30m마다 1개 이상","보행거리 50m마다 1개 이상"],a:2,e:"복도·통로는 보행거리 30m(3종은 20m)마다 1개 이상 설치합니다.",w:"3종은 20m, 계단·경사로는 수직거리 15m(3종 10m) 기준입니다."},
+{id:7,s:"전기 구조원리",t:"전기",q:"피난구유도등의 설치 높이 기준은?",c:["바닥에서 1.0m 이상","바닥에서 1.5m 이상","바닥에서 1.0m 이하","바닥에서 2.5m 이상"],a:2,e:"피난구유도등은 피난구의 바닥으로부터 높이 1.5m 이상으로서 출입구에 인접하게 설치합니다.",w:"복도통로유도등은 바닥에서 1m 이하입니다."},
+{id:8,s:"전기 구조원리",t:"전기",q:"비상콘센트설비의 전원회로(단상교류) 기준으로 옳은 것은?",c:["110V, 1.0kVA 이상","220V, 1.0kVA 이상","220V, 1.5kVA 이상","380V, 3.0kVA 이상"],a:3,e:"비상콘센트 전원회로는 단상교류 220V, 공급용량 1.5kVA 이상입니다.",w:"하나의 전용회로에 설치하는 비상콘센트는 10개 이하입니다."},
+{id:9,s:"전기 구조원리",t:"전기",q:"유도등의 비상전원 용량은 일반적으로 몇 분 이상 작동할 수 있어야 하는가?",c:["10분","20분","30분","60분"],a:2,e:"유도등 축전지는 20분 이상 유효하게 작동해야 합니다. 지하층 제외 11층 이상 등 특정 대상은 60분 이상입니다.",w:"60분은 고층·지하상가 등 예외 대상 기준입니다."},
+{id:10,s:"기계 구조원리",t:"기계",q:"옥내소화전 노즐선단의 방수압력과 방수량 기준은?",c:["0.17MPa 이상, 130L/min 이상","0.1MPa 이상, 80L/min 이상","0.25MPa 이상, 350L/min 이상","0.35MPa 이상, 130L/min 이상"],a:1,e:"옥내소화전은 0.17MPa 이상, 130L/min 이상입니다(0.7MPa 초과 시 감압장치).",w:"② 스프링클러헤드, ③ 옥외소화전 기준입니다."},
+{id:11,s:"기계 구조원리",t:"기계",q:"옥외소화전 노즐선단의 방수압력과 방수량 기준은?",c:["0.17MPa 이상, 130L/min 이상","0.25MPa 이상, 350L/min 이상","0.25MPa 이상, 130L/min 이상","0.35MPa 이상, 350L/min 이상"],a:2,e:"옥외소화전은 0.25MPa 이상, 350L/min 이상입니다.",w:"옥내소화전(0.17MPa·130L/min)과 헷갈리기 쉽습니다."},
+{id:12,s:"기계 구조원리",t:"기계",q:"폐쇄형 스프링클러헤드 1개의 방수압력과 방수량 기준은?",c:["0.1MPa 이상, 80L/min 이상","0.17MPa 이상, 80L/min 이상","0.1MPa 이상, 130L/min 이상","0.25MPa 이상, 80L/min 이상"],a:1,e:"스프링클러헤드는 0.1MPa 이상, 80L/min 이상입니다(1.2MPa 이하).",w:"0.17MPa는 옥내소화전 기준입니다."},
+{id:13,s:"기계 구조원리",t:"기계",q:"29층 이하 건물의 옥내소화전 수원 저수량 산정식은? (N: 가장 많은 층의 설치개수, 최대 2개)",c:["N × 1.6㎥","N × 2.6㎥","N × 5.2㎥","N × 7㎥"],a:2,e:"N × 2.6㎥(130L/min × 20분)입니다. 30~49층은 5.2㎥, 50층 이상은 7.8㎥입니다.",w:"옥외소화전은 N(최대 2개) × 7㎥입니다."},
+{id:14,s:"기계 구조원리",t:"기계",q:"소형소화기는 특정소방대상물 각 부분으로부터 보행거리 몇 m 이내가 되도록 배치하는가?",c:["10m","20m","30m","40m"],a:2,e:"소형소화기 20m 이내, 대형소화기 30m 이내입니다.",w:"30m는 대형소화기 기준입니다."},
+{id:15,s:"소방원론",t:"common",q:"화재의 분류 중 B급 화재에 해당하는 것은?",c:["일반 화재","유류 화재","전기 화재","금속 화재"],a:2,e:"A 일반, B 유류, C 전기, D 금속, K 주방(식용유) 화재입니다.",w:"색 표시는 A 백색, B 황색, C 청색입니다."}
+];
+const LS="haru_v1";
+let S=JSON.parse(localStorage.getItem(LS)||"null")||{track:"전기",date:"",newPer:10,fs:17,card:{},star:{},known:{},log:{},days:[]};
+const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+const DAY=864e5, today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const IV=[0,1,3,7,14,30];
+const $=id=>document.getElementById(id);
+function pool(){return Q.filter(q=>q.t==="common"||q.t===S.track).filter(q=>!S.known[q.id])}
+function due(){const t=today0()+DAY;return pool().filter(q=>S.card[q.id]&&S.card[q.id].next<t)}
+function fresh(){return pool().filter(q=>!S.card[q.id])}
+function todaySet(){const d=due();const f=fresh().slice(0,S.newPer);return [...d,...f]}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),1400)}
+
+function render(){
+  document.documentElement.style.setProperty("--fs",S.fs+"px");
+  const d=new Date();$("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일 · 소방설비기사 ${S.track}`;
+  const set=todaySet(),du=due().length;
+  $("heroN").innerHTML=set.length+"<small>문제</small>";
+  $("heroS").textContent=set.length?`복습 ${du} · 새 문제 ${set.length-du}`:"오늘 할 일을 다 했어요";
+  $("startBtn").textContent=set.length?"시작하기":"한 번 더 풀기";
+  const L=Object.values(S.log);const ok=L.filter(x=>x).length;
+  $("stAcc").textContent=L.length?Math.round(ok/L.length*100)+"%":"-";
+  $("stDays").textContent=streak()+"일";
+  $("stDday").textContent=S.date?("D-"+Math.max(0,Math.ceil((new Date(S.date).getTime()-today0())/DAY))):"설정";
+  const subs={};pool().forEach(q=>{subs[q.s]=(subs[q.s]||0)+1});
+  $("subjList").innerHTML=Object.entries(subs).map(([s,n])=>`<button class="row" data-s="${s}"><span class="t">${s}</span><span class="v">${n}</span><i class="chev"></i></button>`).join("");
+  $("subjList").querySelectorAll(".row").forEach(b=>b.onclick=()=>start(pool().filter(q=>q.s===b.dataset.s)));
+  $("selTrack").value=S.track;$("selDate").value=S.date;$("selNew").value=S.newPer;$("selFs").value=S.fs;
+  renderNote();
+}
+function streak(){let n=0,t=today0();const set=new Set(S.days);if(!set.has(t))t-=DAY;while(set.has(t)){n++;t-=DAY}return n}
+let noteK="wrong";
+function renderNote(){
+  let arr;
+  if(noteK==="wrong")arr=Q.filter(q=>S.log[q.id]===false&&!S.known[q.id]);
+  else if(noteK==="star")arr=Q.filter(q=>S.star[q.id]);
+  else arr=Q.filter(q=>S.known[q.id]);
+  if(!arr.length){$("noteBody").innerHTML=`<div class="empty">${{wrong:"틀린 문제가 없어요",star:"별표한 문제가 없어요",known:"뺀 문제가 없어요"}[noteK]}</div>`;return}
+  const g={};arr.forEach(q=>(g[q.s]=g[q.s]||[]).push(q));
+  $("noteBody").innerHTML=Object.entries(g).map(([s,qs])=>`<div class="sec">${s} · ${qs.length}</div><div class="list"><button class="row" data-s="${s}"><span class="t">${s} ${qs.length}문제 풀기</span><i class="chev"></i></button>${qs.map(q=>`<button class="row" data-id="${q.id}"><span class="t" style="font-size:15px">${q.q}</span>${noteK==="known"?'<span class="v" style="color:var(--blue)">되돌리기</span>':'<i class="chev"></i>'}</button>`).join("")}</div>`).join("");
+  $("noteBody").querySelectorAll(".row").forEach(b=>b.onclick=()=>{
+    if(b.dataset.s)return start(g[b.dataset.s]);
+    const q=Q.find(x=>x.id==b.dataset.id);
+    if(noteK==="known"){delete S.known[q.id];save();render();toast("다시 나오게 했어요")}else start([q]);
+  });
+}
+// 풀이
+let QS=[],qi=0,picked=0;
+function start(list){if(!list.length){list=pool();}QS=list.slice();qi=0;$("quiz").classList.add("on");show()}
+function show(){
+  picked=0;const q=QS[qi];
+  $("qCnt").textContent=`${qi+1}/${QS.length}`;$("qProg").style.width=(qi/QS.length*100)+"%";
+  $("qBody").innerHTML=`<span class="tag">${q.s}</span><div class="qt">${q.q}</div><div class="ch">${q.c.map((c,i)=>`<button class="c" data-i="${i+1}"><span class="no">${"①②③④"[i]}</span><span>${c}</span></button>`).join("")}</div><div class="exp" id="exp"><b>해설</b>${q.e}<div class="w">${q.w||""}</div></div>`;
+  $("qBody").scrollTop=0;
+  $("qNext").disabled=true;$("qNext").textContent="보기를 고르세요";
+  $("qStar").classList.toggle("on",!!S.star[q.id]);
+  $("qBody").querySelectorAll(".c").forEach(b=>guardTap(b,()=>pick(+b.dataset.i)));
+}
+// 스크롤 중 잘못 눌림 방지: 손가락이 10px 넘게 움직이면 선택 안 함
+function guardTap(el,fn){let x,y,moved;el.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;moved=false});el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)moved=true});el.addEventListener("click",e=>{if(!moved)fn()})}
+function pick(i){
+  if(picked)return;picked=i;const q=QS[qi],ok=i===q.a;
+  $("qBody").querySelectorAll(".c").forEach(b=>{const n=+b.dataset.i;if(n===q.a)b.classList.add("ok");else if(n===i)b.classList.add("bad");else b.classList.add("dim")});
+  $("exp").classList.add("on");
+  const c=S.card[q.id]||{lv:0,next:0};
+  c.lv=ok?Math.min(c.lv+1,IV.length-1):1;c.next=today0()+IV[c.lv]*DAY;S.card[q.id]=c;
+  S.log[q.id]=ok;const t=today0();if(!S.days.includes(t))S.days.push(t);save();
+  if(navigator.vibrate)navigator.vibrate(ok?10:[20,40,20]);
+  $("qNext").disabled=false;$("qNext").textContent=qi<QS.length-1?"다음":"끝내기";
+  setTimeout(()=>$("exp").scrollIntoView({behavior:"smooth",block:"nearest"}),60);
+}
+function next(){if(qi<QS.length-1){qi++;show()}else finish()}
+function finish(){
+  const ok=QS.filter(q=>S.log[q.id]).length;$("qProg").style.width="100%";
+  $("qBody").innerHTML=`<div class="done"><div class="big">${ok}/${QS.length}</div><p>틀린 문제는 내일 다시 나와요</p></div>`;
+  $("qNext").disabled=false;$("qNext").textContent="닫기";$("qNext").onclick=close;
+}
+function close(){$("quiz").classList.remove("on");$("qNext").onclick=next;render()}
+$("qNext").onclick=next;$("qClose").onclick=close;
+$("qStar").onclick=()=>{const q=QS[qi];if(!q)return;S.star[q.id]=!S.star[q.id];if(!S.star[q.id])delete S.star[q.id];save();$("qStar").classList.toggle("on",!!S.star[q.id]);toast(S.star[q.id]?"별표했어요":"별표 뺐어요")};
+$("qKnow").onclick=()=>{const q=QS[qi];if(!q)return;S.known[q.id]=1;save();toast("아는 문제로 뺐어요 · 노트에서 되돌리기");QS.splice(qi,1);if(!QS.length)return close();if(qi>=QS.length)return finish();show()};
+// 왼쪽으로 밀면 다음
+let sx=0;$("qBody").addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});
+$("qBody").addEventListener("touchend",e=>{if(picked&&sx-e.changedTouches[0].clientX>70)next()});
+$("startBtn").onclick=()=>start(todaySet());
+document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabbar button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));scrollTo(0,0)});
+$("seg").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("seg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));noteK=b.dataset.k;renderNote()});
+$("selTrack").onchange=e=>{S.track=e.target.value;save();render()};
+$("selDate").onchange=e=>{S.date=e.target.value;save();render()};
+$("selNew").onchange=e=>{S.newPer=+e.target.value;save();render()};
+$("selFs").onchange=e=>{S.fs=+e.target.value;save();render()};
+$("resetBtn").onclick=()=>{if(confirm("학습 기록을 모두 지울까요?")){localStorage.removeItem(LS);location.reload()}};
+render();
+</script>
+</body>
+</html>
