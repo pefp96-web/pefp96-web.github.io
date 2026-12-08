@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F2F2F7">
 <title>하루기출 · 소방설비기사</title>
+<meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--bg:#F2F2F7;--card:#fff;--text:#000;--sub:#8E8E93;--line:#E5E5EA;--blue:#007AFF;--green:#34C759;--red:#FF3B30;--fs:17px}
@@ -83,6 +84,33 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
 .done p{color:var(--sub);margin-top:6px}
 select,input[type=date]{font:inherit;border:0;background:none;color:var(--sub);text-align:right}
 .note{color:var(--sub);font-size:12px;margin:10px 16px;line-height:1.5}
+
+.c .mk{margin-left:auto;font-weight:800}
+.c.ok .mk:after{content:"✓";color:var(--green)}
+.c.bad .mk:after{content:"✕";color:var(--red)}
+.c.strike span:not(.no){text-decoration:line-through;color:var(--sub)}
+.badge{display:inline-block;font-size:12px;font-weight:600;color:var(--blue);background:rgba(0,122,255,.1);border-radius:6px;padding:2px 7px;margin-left:6px}
+.conf{display:none;margin-top:12px;gap:8px}
+.conf.on{display:flex}
+.conf button{flex:1;background:var(--card);border-radius:12px;padding:12px 0;font-size:15px;font-weight:600;color:var(--sub);border:2px solid transparent}
+.conf button.on{border-color:var(--blue);color:var(--blue)}
+.report{display:block;margin:14px auto 0;color:var(--sub);font-size:13px;text-decoration:underline}
+.hint{color:var(--sub);font-size:12px;text-align:center;margin-top:14px}
+.resbox{background:var(--card);border-radius:14px;margin-top:20px;text-align:left}
+.resbox .row .v.fail{color:var(--red)}
+.resbox .row .v.pass{color:var(--green)}
+.toggle{appearance:none;width:51px;height:31px;border-radius:16px;background:#E9E9EA;position:relative;transition:background .2s;flex:none}
+.toggle:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.toggle:checked{background:var(--green)}
+.toggle:checked:after{transform:translateX(20px)}
+@media (prefers-color-scheme: dark){
+:root{--bg:#000;--card:#1C1C1E;--text:#fff;--sub:#8E8E93;--line:#38383A;--blue:#0A84FF;--green:#30D158;--red:#FF453A}
+.row:active{background:#2C2C2E}.seg{background:#1C1C1E}.seg button{color:#ccc}.seg button.on{background:#636366;color:#fff}
+.tabbar{background:rgba(22,22,22,.94);border-top-color:#38383A}
+.c.ok{background:rgba(48,209,88,.15)}.c.bad{background:rgba(255,69,58,.15)}
+.prog{background:#2C2C2E}.toggle{background:#39393D}
+.qfoot{background:linear-gradient(rgba(0,0,0,0),#000 30%)}
+}
 </style>
 </head>
 <body>
@@ -100,14 +128,14 @@ select,input[type=date]{font:inherit;border:0;background:none;color:var(--sub);t
     <div class="stat"><b id="stDays">0일</b><span>연속 학습</span></div>
     <div class="stat"><b id="stDday">-</b><span>시험까지</span></div>
   </div>
-  <div class="sec">과목별로 풀기</div>
+  <div class="sec">골라서 풀기</div>
   <div class="list" id="subjList"></div>
 </section>
 
 <section class="page" id="p-note">
   <div class="top"><div class="date">모아 보기</div><h1>노트</h1></div>
   <div class="seg" id="seg">
-    <button data-k="wrong" class="on">틀린 문제</button>
+    <button data-k="wrong" class="on">다시 볼 문제</button>
     <button data-k="star">별표</button>
     <button data-k="known">뺀 문제</button>
   </div>
@@ -125,19 +153,26 @@ select,input[type=date]{font:inherit;border:0;background:none;color:var(--sub);t
   <div class="sec">학습</div>
   <div class="list">
     <div class="row"><span class="t">하루 새 문제</span>
-      <select id="selNew"><option>5</option><option selected>10</option><option>20</option></select></div>
+      <select id="selNew"><option value="0">시험일 맞춰 자동</option><option>5</option><option>10</option><option>20</option><option>40</option></select></div>
+    <div class="row"><span class="t">틀리면 한 번 더 풀기</span><input type="checkbox" class="toggle" id="selRetry"></div>
+    <div class="row"><span class="t">보기 순서 섞기</span><input type="checkbox" class="toggle" id="selShuffle"></div>
     <div class="row"><span class="t">글자 크기</span>
-      <select id="selFs"><option value="16">작게</option><option value="17" selected>보통</option><option value="19">크게</option></select></div>
+      <select id="selFs"><option value="16">작게</option><option value="17">보통</option><option value="19">크게</option><option value="21">아주 크게</option></select></div>
   </div>
-  <div class="sec">기록</div>
-  <div class="list"><button class="row" id="resetBtn"><span class="t" style="color:var(--red)">학습 기록 지우기</span></button></div>
-  <p class="note">틀린 문제는 1일·3일·7일·14일 뒤에 자동으로 다시 나옵니다(망각곡선). 기록은 이 기기 안에만 저장됩니다.<br>지금 들어 있는 문제는 화면 확인용 예시 15문항입니다.</p>
+  <div class="sec">기록 (로그인 없이 이 기기에 저장)</div>
+  <div class="list">
+    <button class="row" id="expBtn"><span class="t" style="color:var(--blue)">기록 파일로 내보내기</span></button>
+    <button class="row" id="impBtn"><span class="t" style="color:var(--blue)">기록 파일 불러오기</span></button>
+    <button class="row" id="resetBtn"><span class="t" style="color:var(--red)">학습 기록 지우기</span></button>
+  </div>
+  <input type="file" id="impFile" accept=".json" hidden>
+  <p class="note">· 한 문제 풀 때마다 바로 저장돼서, 앱을 꺼도 푼 곳부터 이어집니다.<br>· 틀린 문제와 헷갈린 문제는 1·3·7·14·30일 간격으로 다시 나옵니다(망각곡선).<br>· 보기를 길게 누르면 지우기(소거), 화면을 좌우로 밀면 이전·다음 문제.<br>· 지금 문제는 화면 확인용 예시 15문항입니다.</p>
 </section>
 
 <nav class="tabbar"><div>
   <button data-p="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>오늘</button>
   <button data-p="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>노트</button>
-  <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
+  <button data-p="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>설정</button>
 </div></nav>
 
 <div id="quiz">
@@ -170,97 +205,145 @@ const Q=[
 {id:14,s:"기계 구조원리",t:"기계",q:"소형소화기는 특정소방대상물 각 부분으로부터 보행거리 몇 m 이내가 되도록 배치하는가?",c:["10m","20m","30m","40m"],a:2,e:"소형소화기 20m 이내, 대형소화기 30m 이내입니다.",w:"30m는 대형소화기 기준입니다."},
 {id:15,s:"소방원론",t:"common",q:"화재의 분류 중 B급 화재에 해당하는 것은?",c:["일반 화재","유류 화재","전기 화재","금속 화재"],a:2,e:"A 일반, B 유류, C 전기, D 금속, K 주방(식용유) 화재입니다.",w:"색 표시는 A 백색, B 황색, C 청색입니다."}
 ];
+
+const LAW={"전기 구조원리":"NFTC 기준","기계 구조원리":"NFTC 기준"};
 const LS="haru_v1";
-let S=JSON.parse(localStorage.getItem(LS)||"null")||{track:"전기",date:"",newPer:10,fs:17,card:{},star:{},known:{},log:{},days:[]};
-const save=()=>localStorage.setItem(LS,JSON.stringify(S));
-const DAY=864e5, today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+const DEF={track:"전기",date:"",newPer:10,fs:17,retry:false,shuffle:true,card:{},star:{},known:{},log:{},days:[],sess:null,reports:[],time:{}};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(LS)||"{}"));
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const DAY=864e5,today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 const IV=[0,1,3,7,14,30];
 const $=id=>document.getElementById(id);
-function pool(){return Q.filter(q=>q.t==="common"||q.t===S.track).filter(q=>!S.known[q.id])}
-function due(){const t=today0()+DAY;return pool().filter(q=>S.card[q.id]&&S.card[q.id].next<t)}
+const byId=id=>Q.find(q=>q.id==id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function pool(){return Q.filter(q=>(q.t==="common"||q.t===S.track)&&!S.known[q.id])}
+function dueList(){const t=today0()+DAY;return pool().filter(q=>S.card[q.id]&&S.card[q.id].next<t).sort((a,b)=>S.card[a.id].next-S.card[b.id].next)}
 function fresh(){return pool().filter(q=>!S.card[q.id])}
-function todaySet(){const d=due();const f=fresh().slice(0,S.newPer);return [...d,...f]}
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),1400)}
+function newPer(){if(+S.newPer)return +S.newPer;const f=fresh().length;if(!S.date)return 10;const d=Math.max(1,Math.ceil((new Date(S.date)-today0())/DAY)-7);return Math.max(1,Math.ceil(f/d))}
+function todaySet(){return [...dueList(),...fresh().slice(0,newPer())]}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._);t._=setTimeout(()=>t.classList.remove("on"),1500)}
+function streak(){let n=0,t=today0();const s=new Set(S.days);if(!s.has(t))t-=DAY;while(s.has(t)){n++;t-=DAY}return n}
 
 function render(){
   document.documentElement.style.setProperty("--fs",S.fs+"px");
-  const d=new Date();$("today").textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일 · 소방설비기사 ${S.track}`;
-  const set=todaySet(),du=due().length;
-  $("heroN").innerHTML=set.length+"<small>문제</small>";
-  $("heroS").textContent=set.length?`복습 ${du} · 새 문제 ${set.length-du}`:"오늘 할 일을 다 했어요";
-  $("startBtn").textContent=set.length?"시작하기":"한 번 더 풀기";
-  const L=Object.values(S.log);const ok=L.filter(x=>x).length;
+  const d=new Date();$("today").textContent=d.getMonth()+1+"월 "+d.getDate()+"일 "+"일월화수목금토"[d.getDay()]+"요일 · 소방설비기사 "+S.track;
+  const ss=S.sess&&S.sess.ids.length&&S.sess.i<S.sess.ids.length?S.sess:null;
+  if(ss){$("heroK").textContent="풀던 문제";$("heroN").innerHTML=(ss.ids.length-ss.i)+"<small>문제 남음</small>";$("heroS").textContent=ss.name+" · "+(ss.i+1)+"번째부터";$("startBtn").textContent="이어서 풀기"}
+  else{const set=todaySet(),du=dueList().length;$("heroK").textContent="오늘 풀 문제";$("heroN").innerHTML=set.length+"<small>문제</small>";
+    $("heroS").textContent=set.length?"복습 "+du+" · 새 문제 "+(set.length-du)+(S.date&&!+S.newPer?" (시험일 맞춤)":""):"오늘 할 일을 다 했어요";
+    $("startBtn").textContent=set.length?"시작하기":"한 번 더 풀기"}
+  const L=Object.values(S.log),ok=L.filter(x=>x).length;
   $("stAcc").textContent=L.length?Math.round(ok/L.length*100)+"%":"-";
   $("stDays").textContent=streak()+"일";
-  $("stDday").textContent=S.date?("D-"+Math.max(0,Math.ceil((new Date(S.date).getTime()-today0())/DAY))):"설정";
+  $("stDday").textContent=S.date?"D-"+Math.max(0,Math.ceil((new Date(S.date)-today0())/DAY)):"설정";
   const subs={};pool().forEach(q=>{subs[q.s]=(subs[q.s]||0)+1});
-  $("subjList").innerHTML=Object.entries(subs).map(([s,n])=>`<button class="row" data-s="${s}"><span class="t">${s}</span><span class="v">${n}</span><i class="chev"></i></button>`).join("");
-  $("subjList").querySelectorAll(".row").forEach(b=>b.onclick=()=>start(pool().filter(q=>q.s===b.dataset.s)));
-  $("selTrack").value=S.track;$("selDate").value=S.date;$("selNew").value=S.newPer;$("selFs").value=S.fs;
+  $("subjList").innerHTML='<button class="row" data-m="mock"><span class="t">실전 모의고사</span><span class="v">과락 판정</span><i class="chev"></i></button>'+Object.entries(subs).map(([s,n])=>'<button class="row" data-s="'+s+'"><span class="t">'+s+'</span><span class="v">'+n+'</span><i class="chev"></i></button>').join("");
+  $("subjList").querySelectorAll(".row").forEach(b=>b.onclick=()=>b.dataset.m?start(shuf(pool()),"실전 모의고사",true):start(pool().filter(q=>q.s===b.dataset.s),b.dataset.s));
+  $("selTrack").value=S.track;$("selDate").value=S.date;$("selNew").value=String(S.newPer);$("selFs").value=S.fs;$("selRetry").checked=S.retry;$("selShuffle").checked=S.shuffle;
   renderNote();
 }
-function streak(){let n=0,t=today0();const set=new Set(S.days);if(!set.has(t))t-=DAY;while(set.has(t)){n++;t-=DAY}return n}
 let noteK="wrong";
 function renderNote(){
   let arr;
-  if(noteK==="wrong")arr=Q.filter(q=>S.log[q.id]===false&&!S.known[q.id]);
+  if(noteK==="wrong")arr=pool().filter(q=>S.card[q.id]&&(S.log[q.id]===false||S.card[q.id].unsure)).sort((a,b)=>S.card[a.id].next-S.card[b.id].next);
   else if(noteK==="star")arr=Q.filter(q=>S.star[q.id]);
   else arr=Q.filter(q=>S.known[q.id]);
-  if(!arr.length){$("noteBody").innerHTML=`<div class="empty">${{wrong:"틀린 문제가 없어요",star:"별표한 문제가 없어요",known:"뺀 문제가 없어요"}[noteK]}</div>`;return}
+  if(!arr.length){$("noteBody").innerHTML='<div class="empty">'+{wrong:"틀리거나 헷갈린 문제가 없어요",star:"별표한 문제가 없어요",known:"뺀 문제가 없어요"}[noteK]+'</div>';return}
   const g={};arr.forEach(q=>(g[q.s]=g[q.s]||[]).push(q));
-  $("noteBody").innerHTML=Object.entries(g).map(([s,qs])=>`<div class="sec">${s} · ${qs.length}</div><div class="list"><button class="row" data-s="${s}"><span class="t">${s} ${qs.length}문제 풀기</span><i class="chev"></i></button>${qs.map(q=>`<button class="row" data-id="${q.id}"><span class="t" style="font-size:15px">${q.q}</span>${noteK==="known"?'<span class="v" style="color:var(--blue)">되돌리기</span>':'<i class="chev"></i>'}</button>`).join("")}</div>`).join("");
+  $("noteBody").innerHTML=Object.entries(g).map(([s,qs])=>'<div class="sec">'+s+' · '+qs.length+'</div><div class="list">'+(noteK!=="known"?'<button class="row" data-s="'+s+'"><span class="t" style="color:var(--blue);font-weight:600">'+s+' '+qs.length+'문제 섞어서 풀기</span></button>':'')+qs.map(q=>'<button class="row" data-id="'+q.id+'"><span class="t" style="font-size:15px">'+q.q+'</span>'+(noteK==="known"?'<span class="v" style="color:var(--blue)">되돌리기</span>':'<i class="chev"></i>')+'</button>').join("")+'</div>').join("");
   $("noteBody").querySelectorAll(".row").forEach(b=>b.onclick=()=>{
-    if(b.dataset.s)return start(g[b.dataset.s]);
-    const q=Q.find(x=>x.id==b.dataset.id);
-    if(noteK==="known"){delete S.known[q.id];save();render();toast("다시 나오게 했어요")}else start([q]);
+    if(b.dataset.s)return start(shuf(g[b.dataset.s]),"노트 · "+b.dataset.s);
+    const q=byId(b.dataset.id);
+    if(noteK==="known"){delete S.known[q.id];save();render();toast("다시 나오게 했어요")}else start([q],"노트");
   });
 }
-// 풀이
-let QS=[],qi=0,picked=0;
-function start(list){if(!list.length){list=pool();}QS=list.slice();qi=0;$("quiz").classList.add("on");show()}
-function show(){
-  picked=0;const q=QS[qi];
-  $("qCnt").textContent=`${qi+1}/${QS.length}`;$("qProg").style.width=(qi/QS.length*100)+"%";
-  $("qBody").innerHTML=`<span class="tag">${q.s}</span><div class="qt">${q.q}</div><div class="ch">${q.c.map((c,i)=>`<button class="c" data-i="${i+1}"><span class="no">${"①②③④"[i]}</span><span>${c}</span></button>`).join("")}</div><div class="exp" id="exp"><b>해설</b>${q.e}<div class="w">${q.w||""}</div></div>`;
-  $("qBody").scrollTop=0;
-  $("qNext").disabled=true;$("qNext").textContent="보기를 고르세요";
-  $("qStar").classList.toggle("on",!!S.star[q.id]);
-  $("qBody").querySelectorAll(".c").forEach(b=>guardTap(b,()=>pick(+b.dataset.i)));
+// ---- 풀이 ----
+let QS=[],qi=0,picked=0,tries=0,order=[],t0=0,mock=false,res={};
+function start(list,name,isMock){
+  if(S.sess&&!list){QS=S.sess.ids.map(byId).filter(Boolean);qi=S.sess.i;mock=S.sess.mock;res=S.sess.res||{};name=S.sess.name}
+  else{if(!list||!list.length)list=shuf(pool());QS=list.slice();qi=0;mock=!!isMock;res={};S.sess={ids:QS.map(q=>q.id),i:0,name:name||"오늘의 문제",mock:mock,res:res};save()}
+  $("quiz").classList.add("on");show();
 }
-// 스크롤 중 잘못 눌림 방지: 손가락이 10px 넘게 움직이면 선택 안 함
-function guardTap(el,fn){let x,y,moved;el.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;moved=false});el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10)moved=true});el.addEventListener("click",e=>{if(!moved)fn()})}
-function pick(i){
-  if(picked)return;picked=i;const q=QS[qi],ok=i===q.a;
-  $("qBody").querySelectorAll(".c").forEach(b=>{const n=+b.dataset.i;if(n===q.a)b.classList.add("ok");else if(n===i)b.classList.add("bad");else b.classList.add("dim")});
+function persist(){if(S.sess){S.sess.i=qi;S.sess.res=res;save()}}
+function show(){
+  picked=0;tries=0;const q=QS[qi];t0=Date.now();persist();
+  order=S.shuffle?shuf([0,1,2,3]):[0,1,2,3];
+  $("qCnt").textContent=(qi+1)+"/"+QS.length;$("qProg").style.width=(qi/QS.length*100)+"%";
+  $("qBody").innerHTML='<span class="tag">'+q.s+(LAW[q.s]?'<span class="badge">'+LAW[q.s]+'</span>':'')+'</span><div class="qt">'+q.q+'</div><div class="ch">'+order.map((o,k)=>'<button class="c" data-i="'+(o+1)+'"><span class="no">'+"①②③④"[k]+'</span><span>'+q.c[o]+'</span><span class="mk"></span></button>').join("")+'</div>'
+   +'<div class="conf" id="conf"><button data-c="sure" class="on">확실히 알았어요</button><button data-c="unsure">헷갈렸어요</button></div>'
+   +'<div class="exp" id="exp"><b>해설</b>'+q.e+'<div class="w">'+(q.w||"")+'</div><button class="report" id="rep">문제·해설 오류 알리기</button></div>'
+   +(qi===0?'<p class="hint">보기를 길게 누르면 지워져요 · 좌우로 밀어 이동</p>':'');
+  $("qBody").scrollTop=0;
+  $("qNext").disabled=true;$("qNext").textContent="보기를 고르세요";$("qNext").onclick=next;
+  $("qStar").classList.toggle("on",!!S.star[q.id]);
+  $("qBody").querySelectorAll(".c").forEach(b=>bindChoice(b));
+  $("conf").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("conf").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));setConf(b.dataset.c==="unsure")});
+  $("rep").onclick=()=>{S.reports.push({id:q.id,at:Date.now()});save();toast("접수했어요 · 다음 업데이트 때 고칩니다");$("rep").remove()};
+}
+// 스크롤하다 잘못 눌림 방지 + 길게 누르면 소거
+function bindChoice(el){let x,y,moved,lp,timer;
+  el.addEventListener("pointerdown",e=>{x=e.clientX;y=e.clientY;moved=false;lp=false;timer=setTimeout(()=>{if(!moved&&!picked){lp=true;el.classList.toggle("strike");navigator.vibrate&&navigator.vibrate(8)}},450)});
+  el.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-x)>10||Math.abs(e.clientY-y)>10){moved=true;clearTimeout(timer)}});
+  el.addEventListener("pointerup",()=>clearTimeout(timer));el.addEventListener("pointercancel",()=>clearTimeout(timer));
+  el.addEventListener("contextmenu",e=>e.preventDefault());
+  el.addEventListener("click",()=>{if(!moved&&!lp)pick(+el.dataset.i,el)})}
+function pick(i,el){
+  if(picked)return;const q=QS[qi],ok=i===q.a;
+  if(!ok&&S.retry&&tries===0&&!mock){tries=1;el.classList.add("bad","strike");navigator.vibrate&&navigator.vibrate([20,40,20]);toast("틀렸어요 · 한 번 더 골라보세요");return}
+  picked=i;S.time[q.id]=Date.now()-t0;
+  if(mock){res[q.id]=ok&&tries===0;el.classList.add("ok");$("qBody").querySelectorAll(".c").forEach(b=>{if(b!==el)b.classList.add("dim")});el.classList.remove("ok");el.style.borderColor="var(--blue)";record(q,ok&&tries===0,false);setTimeout(next,250);return}
+  $("qBody").querySelectorAll(".c").forEach(b=>{const n=+b.dataset.i;b.classList.remove("strike");if(n===q.a)b.classList.add("ok");else if(n===i||b.classList.contains("bad"))b.classList.add("bad");else b.classList.add("dim")});
   $("exp").classList.add("on");
-  const c=S.card[q.id]||{lv:0,next:0};
-  c.lv=ok?Math.min(c.lv+1,IV.length-1):1;c.next=today0()+IV[c.lv]*DAY;S.card[q.id]=c;
-  S.log[q.id]=ok;const t=today0();if(!S.days.includes(t))S.days.push(t);save();
-  if(navigator.vibrate)navigator.vibrate(ok?10:[20,40,20]);
+  const first=ok&&tries===0;if(first)$("conf").classList.add("on");
+  record(q,first,false);
+  navigator.vibrate&&navigator.vibrate(first?10:[20,40,20]);
   $("qNext").disabled=false;$("qNext").textContent=qi<QS.length-1?"다음":"끝내기";
   setTimeout(()=>$("exp").scrollIntoView({behavior:"smooth",block:"nearest"}),60);
 }
-function next(){if(qi<QS.length-1){qi++;show()}else finish()}
+function record(q,ok,unsure){
+  const c=S.card[q.id]||{lv:0,next:0};
+  c.prev=c.prev!=null?c.prev:c.lv;
+  c.lv=ok?(unsure?1:Math.min(c.prev+1,IV.length-1)):1;c.unsure=ok&&unsure;
+  // 시험일이 가까우면 복습 간격을 줄임
+  let iv=IV[c.lv];if(S.date){const left=Math.ceil((new Date(S.date)-today0())/DAY);if(left>0)iv=Math.min(iv,Math.max(1,Math.floor(left/2)))}
+  c.next=today0()+iv*DAY;S.card[q.id]=c;S.log[q.id]=ok;
+  const t=today0();if(!S.days.includes(t))S.days.push(t);save();
+}
+function setConf(unsure){const q=QS[qi];const c=S.card[q.id];if(!c)return;record(q,true,unsure);toast(unsure?"헷갈린 문제로 내일 다시 나와요":"확실히 아는 문제로 기록")}
+function next(){const q=QS[qi];if(S.card[q.id])delete S.card[q.id].prev;if(qi<QS.length-1){qi++;show()}else finish()}
+function prev(){if(qi>0&&!mock){qi--;show()}}
 function finish(){
-  const ok=QS.filter(q=>S.log[q.id]).length;$("qProg").style.width="100%";
-  $("qBody").innerHTML=`<div class="done"><div class="big">${ok}/${QS.length}</div><p>틀린 문제는 내일 다시 나와요</p></div>`;
+  $("qProg").style.width="100%";
+  const subj={};QS.forEach(q=>{const r=mock?res[q.id]:S.log[q.id];(subj[q.s]=subj[q.s]||[0,0])[1]++;if(r)subj[q.s][0]++});
+  const tot=QS.length,okn=Object.values(subj).reduce((a,v)=>a+v[0],0),avg=Math.round(okn/tot*100);
+  const fail=Object.values(subj).some(v=>v[0]/v[1]<.4);
+  const pass=avg>=60&&!fail;
+  const avgT=Math.round(QS.reduce((a,q)=>a+(S.time[q.id]||0),0)/tot/1000);
+  $("qBody").innerHTML='<div class="done"><div class="big">'+(mock?avg+"점":okn+"/"+tot)+'</div><p>'+(mock?(pass?"합격권이에요":"불합격권 · "+(fail?"과락 과목 있음":"평균 60점 미만")):"틀린 문제는 내일 다시 나와요")+' · 문제당 '+avgT+'초</p>'
+   +'<div class="resbox">'+Object.entries(subj).map(([s,v])=>{const p=Math.round(v[0]/v[1]*100);return '<div class="row"><span class="t">'+s+'</span><span class="v '+(p<40?"fail":"pass")+'">'+p+'점'+(p<40?" 과락":"")+'</span></div>'}).join("")+'</div></div>';
+  S.sess=null;save();
   $("qNext").disabled=false;$("qNext").textContent="닫기";$("qNext").onclick=close;
 }
-function close(){$("quiz").classList.remove("on");$("qNext").onclick=next;render()}
-$("qNext").onclick=next;$("qClose").onclick=close;
-$("qStar").onclick=()=>{const q=QS[qi];if(!q)return;S.star[q.id]=!S.star[q.id];if(!S.star[q.id])delete S.star[q.id];save();$("qStar").classList.toggle("on",!!S.star[q.id]);toast(S.star[q.id]?"별표했어요":"별표 뺐어요")};
-$("qKnow").onclick=()=>{const q=QS[qi];if(!q)return;S.known[q.id]=1;save();toast("아는 문제로 뺐어요 · 노트에서 되돌리기");QS.splice(qi,1);if(!QS.length)return close();if(qi>=QS.length)return finish();show()};
-// 왼쪽으로 밀면 다음
-let sx=0;$("qBody").addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});
-$("qBody").addEventListener("touchend",e=>{if(picked&&sx-e.changedTouches[0].clientX>70)next()});
-$("startBtn").onclick=()=>start(todaySet());
+function close(){persist();$("quiz").classList.remove("on");render()}
+$("qClose").onclick=close;
+$("qStar").onclick=()=>{const q=QS[qi];if(!q)return;if(S.star[q.id])delete S.star[q.id];else S.star[q.id]=1;save();$("qStar").classList.toggle("on",!!S.star[q.id]);toast(S.star[q.id]?"별표했어요":"별표 뺐어요")};
+$("qKnow").onclick=()=>{const q=QS[qi];if(!q)return;S.known[q.id]=1;toast("아는 문제로 뺐어요 · 노트에서 되돌리기");QS.splice(qi,1);if(S.sess)S.sess.ids=QS.map(x=>x.id);save();if(!QS.length){S.sess=null;save();return close()}if(qi>=QS.length)return finish();show()};
+// 좌우로 밀기: 왼쪽=다음(답한 뒤), 오른쪽=이전
+let sx=0,sy=0;$("qBody").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("qBody").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx))return;if(dx<0&&picked)next();else if(dx>0)prev()});
+$("startBtn").onclick=()=>{if(S.sess&&S.sess.i<S.sess.ids.length)start();else{const s=todaySet();start(s.length?s:shuf(pool()),"오늘의 문제")}};
 document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabbar button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));scrollTo(0,0)});
 $("seg").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("seg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));noteK=b.dataset.k;renderNote()});
-$("selTrack").onchange=e=>{S.track=e.target.value;save();render()};
+$("selTrack").onchange=e=>{S.track=e.target.value;S.sess=null;save();render()};
 $("selDate").onchange=e=>{S.date=e.target.value;save();render()};
 $("selNew").onchange=e=>{S.newPer=+e.target.value;save();render()};
 $("selFs").onchange=e=>{S.fs=+e.target.value;save();render()};
-$("resetBtn").onclick=()=>{if(confirm("학습 기록을 모두 지울까요?")){localStorage.removeItem(LS);location.reload()}};
+$("selRetry").onchange=e=>{S.retry=e.target.checked;save()};
+$("selShuffle").onchange=e=>{S.shuffle=e.target.checked;save()};
+$("expBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="하루기출_기록_"+new Date().toISOString().slice(0,10)+".json";a.click();toast("기록 파일을 저장했어요")};
+$("impBtn").onclick=()=>$("impFile").click();
+$("impFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S=Object.assign({},DEF,JSON.parse(t));save();render();toast("기록을 불러왔어요")}catch(_){toast("파일을 읽지 못했어요")}})};
+$("resetBtn").onclick=()=>{if(confirm("학습 기록을 모두 지울까요? 되돌릴 수 없어요.")){localStorage.removeItem(LS);location.reload()}};
 render();
 </script>
 </body>
