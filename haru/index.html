@@ -265,13 +265,14 @@ function start(list,name,isMock){
   $("quiz").classList.add("on");show();
 }
 function persist(){if(S.sess){S.sess.i=qi;S.sess.res=res;save()}}
+function renum(t){return t.replace(/[①②③④]/g,m=>"①②③④"[order.indexOf("①②③④".indexOf(m))])}
 function show(){
   picked=0;tries=0;const q=QS[qi];t0=Date.now();persist();
   order=S.shuffle?shuf([0,1,2,3]):[0,1,2,3];
   $("qCnt").textContent=(qi+1)+"/"+QS.length;$("qProg").style.width=(qi/QS.length*100)+"%";
   $("qBody").innerHTML='<span class="tag">'+q.s+(LAW[q.s]?'<span class="badge">'+LAW[q.s]+'</span>':'')+'</span><div class="qt">'+q.q+'</div><div class="ch">'+order.map((o,k)=>'<button class="c" data-i="'+(o+1)+'"><span class="no">'+"①②③④"[k]+'</span><span>'+q.c[o]+'</span><span class="mk"></span></button>').join("")+'</div>'
    +'<div class="conf" id="conf"><button data-c="sure" class="on">확실히 알았어요</button><button data-c="unsure">헷갈렸어요</button></div>'
-   +'<div class="exp" id="exp"><b>해설</b>'+q.e+'<div class="w">'+(q.w||"")+'</div><button class="report" id="rep">문제·해설 오류 알리기</button></div>'
+   +'<div class="exp" id="exp"><b>해설</b>'+renum(q.e)+'<div class="w">'+renum(q.w||"")+'</div><button class="report" id="rep">문제·해설 오류 알리기</button></div>'
    +(qi===0?'<p class="hint">보기를 길게 누르면 지워져요 · 좌우로 밀어 이동</p>':'');
   $("qBody").scrollTop=0;
   $("qNext").disabled=true;$("qNext").textContent="보기를 고르세요";$("qNext").onclick=next;
