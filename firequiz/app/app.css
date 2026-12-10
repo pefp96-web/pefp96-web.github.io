@@ -1,0 +1,40 @@
+:root{--g:#F5F6F8;--card:#FFF;--ink:#1F2328;--soft:#5F6671;--line:#E3E6EA;--acc:#E8590C;--acc-s:#FFF1E8;--acc-ink:#B84205;--ok:#137A4F;--ok-s:#E6F4EC;--bad:#C92A2A;--bad-s:#FDECEC;--r:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;background:var(--g);color:var(--ink);font-size:16px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px 88px}
+button:focus-visible{outline:2px solid var(--acc-ink);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;height:56px;gap:8px}
+.top h1{font-size:18px;font-weight:700;flex:1;text-align:center}
+.tbtn{min-width:48px;min-height:48px;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+.tbtn.acc{color:var(--acc-ink);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:12px}
+.soft{color:var(--soft);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);font:inherit;font-size:17px;font-weight:600;color:var(--ink);cursor:pointer;margin-top:12px}
+.btn.main{background:var(--acc-ink);border-color:var(--acc-ink);color:#fff}
+.q{font-size:19px;line-height:30px;font-weight:500}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin-top:10px;font-size:18px;line-height:28px;width:100%;text-align:left;font-family:inherit;color:inherit}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px}
+.opt.ok{background:var(--ok-s);border-color:var(--ok)}.opt.ok b{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{background:var(--bad-s);border-color:var(--bad)}.opt.bad b{background:var(--bad);color:#fff;border-color:var(--bad)}
+.exp{font-size:17px;line-height:27px}.exp .law{font-size:14px;color:#4B5563;font-weight:600;line-height:21px;margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{min-height:88px;display:flex;flex-direction:column;justify-content:center;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font:inherit;text-align:left;color:inherit;cursor:pointer}
+.tile strong{font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:16px;color:var(--ink)}
+.chip.on{border-color:var(--acc);background:var(--acc-s);color:var(--acc-ink);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.omr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.omr button{min-height:48px;font-family:inherit;color:var(--ink);display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--card)}
+.omr button.done{background:var(--acc-s);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.sb{margin-top:10px}.sb .row{font-size:15px;margin-bottom:4px}.sb .bar>i.ok{background:var(--ok)}.sb .bar>i.bad{background:var(--bad)}
+.big{font-size:40px;font-weight:800}
+.spk{min-width:48px;min-height:48px;border:1px solid var(--line);border-radius:24px;background:var(--card);font-size:18px}
+.tag{margin-left:auto;flex:none;font-size:14px;font-weight:700}.opt.ok .tag{color:var(--ok)}.opt.bad .tag{color:var(--bad)}
+.wcard{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.more{display:flex;align-items:center;min-height:48px;color:var(--acc-ink);font-weight:600;font-size:15px}
+.fs{display:flex;gap:6px}.fs button{min-width:48px;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-family:inherit;color:var(--ink)}.fs button.on{border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+
+.opt.sel{border-color:var(--acc);background:var(--acc-s)}.opt.sel b{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1:focus{outline:none}
