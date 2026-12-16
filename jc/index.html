@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>재환 콘솔</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#111418"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#111418;--card:#1a1e24;--line:#2a3039;--tx:#e8eaed;--sub:#9aa3ad;--ok:#4caf7d;--low:#e0a84a;--over:#e06a5a;--acc:#5b8def}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px 0;padding-top:max(10px,env(safe-area-inset-top))}
+h1{font-size:17px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+h1 small{font-weight:400;color:var(--sub);font-size:12px}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{background:none;border:0;color:var(--sub);padding:8px 12px;font-size:15px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--tx);border-color:var(--acc);font-weight:600}
+main{padding:12px 14px 40px;max-width:1200px;margin:0 auto}
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--sub)}.sum b{color:var(--tx);font-size:16px;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.nm{font-weight:600;font-size:15px}.ac{color:var(--sub);font-size:12px}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.t-부족{color:var(--low);border-color:var(--low)}.t-정상{color:var(--ok);border-color:var(--ok)}.t-과속{color:var(--over);border-color:var(--over)}.t-측정{color:var(--sub)}
+.bar{position:relative;height:10px;background:#0d1014;border-radius:6px;margin:10px 0 4px;overflow:visible}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--acc)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tx);opacity:.7}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);gap:8px}.row b{color:var(--tx);font-weight:600}
+.rs{margin-top:8px;font-size:13px}.rs div{display:flex;justify-content:space-between}.rs span{color:var(--sub)}
+.role{font-size:12px;color:var(--sub);margin-top:6px}
+.ft{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.src{font-size:11px;color:var(--sub)}
+.go{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.go:disabled{background:#2f3540;color:var(--sub);cursor:default}
+.msg{font-size:12px;margin-top:6px;color:var(--sub)}
+.sec{font-size:13px;color:var(--sub);margin:18px 0 8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b3340;padding:10px 16px;border-radius:10px;font-size:14px;display:none;max-width:90%}
+</style></head><body>
+<header><h1>재환 콘솔 <small id="upd">불러오는 중</small></h1><nav id="tabs"></nav></header>
+<main id="main"></main><div id="toast"></div>
+<script>
+// 탭 추가: 아래 배열에 {id, 이름, 그리기} 넣기
+const TABS=[{id:'ai',이름:'AI 사용량',그리기:AI탭}];
+// 두 가지로 열림: 테일넷(집 PC 직접) / 깃허브 페이지(구글 중계 경유, 집 PC가 꺼져도 마지막 값 표시)
+const RELAY='https://script.google.com/macros/s/AKfycbxvxEdJEfYbOPozTylKpXSFgMP-BEfXJD1uoY1OntxXqcZbLgwVERKPCjqRBHLvBUW_zQ/exec';
+const LOCAL=/ts\.net$|^127\.0\.0\.1$|^localhost$/.test(location.hostname);
+const hk=location.hash.match(/k=([a-z0-9]+)/);if(hk){localStorage.jck=hk[1];history.replaceState(null,'',location.pathname)}
+const KEY=localStorage.jck||'';
+let cur=localStorage.jctab||'ai', data=null, beat=0;
+function nav(){document.getElementById('tabs').innerHTML=TABS.map(t=>`<button class="${t.id==cur?'on':''}" onclick="go('${t.id}')">${t.이름}</button>`).join('')}
+function go(id){cur=id;localStorage.jctab=id;nav();(TABS.find(t=>t.id==id)||TABS[0]).그리기()}
+const W='일월화수목금토';
+function f(s){const d=new Date(s);return `${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]}) ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+function left(s){let m=Math.max(0,(new Date(s)-Date.now())/6e4);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=Math.floor(m%60);return d?`${d}일 ${h}시간 남음`:h?`${h}시간 ${mm}분 남음`:`${mm}분 남음`}
+function ago(s){if(!s)return '갱신 시각 없음';const d=new Date(s);if(isNaN(d))return s;const m=(Date.now()-d)/6e4;return m<60?`${Math.round(m)}분 전 갱신`:m<1440?`${Math.round(m/60)}시간 전 갱신`:`${Math.round(m/1440)}일 전 갱신`}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function card(a){
+  const p=a.사용, j=a.판정||'측정 안 됨', jc=j=='측정 안 됨'?'측정':j;
+  const bar=p==null?'':`<div class="bar"><i style="width:${Math.min(100,p)}%"></i>${a.목표선!=null?`<u style="left:${a.목표선}%" title="목표선"></u>`:''}</div>
+   <div class="row"><span>사용 <b>${p}%</b></span>${a.목표선!=null?`<span>지금 목표선 ${a.목표선}%</span>`:''}</div>`;
+  const rs=(a.초기화||[]).slice(0,3).map(r=>`<div><span>${r.종류} 초기화 ${f(r.시각)}${a.추정?' (추정)':''}</span><b>${left(r.시각)}</b></div>`).join('')||'<div><span>초기화</span><span>확인 안 함</span></div>';
+  const lg=a.마지막가속?`<div class="msg">마지막 가속 ${esc(a.마지막가속.시각)}: ${esc(a.마지막가속.말)}</div>`:'';
+  const can=a.가속&&a.가속!='없음';
+  return `<div class="c"><div class="top"><div><div class="nm">${esc(a.이름)}</div><div class="ac">${esc(a.계정)} · 한도 ${esc(a.한도)}</div></div><span class="tag t-${jc}">${esc(j)}</span></div>
+  ${bar}${a.표시&&p==null?`<div class="row" style="margin-top:8px"><span>${esc(a.표시)}</span></div>`:''}${a.보조?`<div class="row" style="margin-top:4px"><span>${esc(a.보조)}</span></div>`:''}
+  <div class="rs">${rs}</div><div class="role">${esc(a.역할)}</div>
+  <div class="ft"><span class="src">${esc(a.출처||'측정 경로 없음')}${a.출처?' · '+ago(a.갱신):''}</span>
+  <button class="go" ${can?'':'disabled'} onclick="accel('${a.id}',this)">${can?(a.가속=='agy'?'가속 (바로 실행)':'가속 (Aside에 요청)'):'가속 없음'}</button></div>${lg}</div>`}
+async function load(){const u=document.getElementById('upd');try{
+  if(LOCAL){data=await (await fetch('/api/ai',{cache:'no-store'})).json();u.textContent='집 PC 직접 · '+f(data.시각)}
+  else{if(!KEY){u.textContent='열쇠 없음(주소 끝 #k= 포함 링크로 한 번 열기)';return}
+   const r=await (await fetch(RELAY+'?k='+KEY+'&a=data',{cache:'no-store'})).json();if(!r.ok){u.textContent=r.말;return}
+   data=r.데이터;beat=r.pc신호;const on=Date.now()-beat<120000;
+   u.innerHTML=(on?'<span style="color:var(--ok)">집 PC 켜짐</span>':'<span style="color:var(--low)">집 PC 꺼짐</span>')+' · '+(data?f(data.시각)+' 기준':'아직 데이터 없음')+(r.대기&&r.대기.length?' · 가속 대기 '+r.대기.length:'')}
+  if(cur=='ai')AI탭()}catch(e){u.textContent='연결 안 됨'}}
+function AI탭(){
+  const m=document.getElementById('main');if(!data){m.innerHTML='불러오는 중';return}
+  const L=data.목록, 잰=L.filter(a=>a.사용!=null), 안잰=L.filter(a=>a.사용==null);
+  const order={'부족':0,'정상':1,'과속':2};잰.sort((a,b)=>(order[a.판정]??3)-(order[b.판정]??3)||(a.사용-b.사용));
+  const n=k=>L.filter(a=>a.판정==k).length;
+  const soon=L.flatMap(a=>(a.초기화||[]).map(r=>({a,r}))).filter(x=>new Date(x.r.시각)>Date.now()).sort((x,y)=>new Date(x.r.시각)-new Date(y.r.시각))[0];
+  m.innerHTML=`<div class="sum"><div>AI<b>${L.length}</b></div><div>부족(더 써야 함)<b style="color:var(--low)">${n('부족')}</b></div><div>정상<b style="color:var(--ok)">${n('정상')}</b></div><div>과속<b style="color:var(--over)">${n('과속')}</b></div>${soon?`<div>가장 빠른 초기화<b>${esc(soon.a.이름)} ${left(soon.r.시각)}</b></div>`:''}</div>
+  <div class="grid">${잰.map(card).join('')}</div><div class="sec">사용량을 아직 못 재는 AI (${안잰.length})</div><div class="grid">${안잰.map(card).join('')}</div>`}
+async function accel(id,b){b.disabled=true;const o=b.textContent;b.textContent='보내는 중';try{const r=LOCAL?await (await fetch('/api/accel?id='+id,{method:'POST'})).json():await (await fetch(RELAY+'?k='+KEY+'&a=accel&id='+id)).json();toast(r.말)}catch(e){toast('서버 연결 안 됨')}b.textContent=o;b.disabled=false;load()}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',4000)}
+nav();go(cur);load();setInterval(load,60000);setInterval(()=>{if(cur=='ai'&&data)AI탭()},30000);
+</script></body></html>
