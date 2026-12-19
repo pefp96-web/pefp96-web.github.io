@@ -22,11 +22,11 @@ main{padding:10px 12px 40px;max-width:760px;margin:0 auto}
 .empty{color:var(--s);text-align:center;padding:30px 0}
 #ref{border:0;background:none;color:var(--s);font-size:13px;padding:4px}
 </style></head><body>
-<header><h1>AI 작업 현황판 <button id="ref" onclick="load()">새로고침</button></h1><nav id="tabs"></nav><div class="s" id="upd">불러오는 중</div></header>
+<header><h1>AI 작업 현황판 <span><a id="ref" href="agents.html" style="text-decoration:none">AI 에이전트</a> <button id="ref2" style="border:0;background:none;color:var(--s);font-size:13px" onclick="load()">새로고침</button></span></h1><nav id="tabs"></nav><div class="s" id="upd">불러오는 중</div></header>
 <main id="m"></main>
 <script>
 var RELAY='https://script.google.com/macros/s/AKfycbxmU8NAVOnSCDY6Aeb_p9_AVZ_RV7IYMZVcNGLy622N2KvUljVriFORus_oWHIR-6ca/exec';var hk=location.hash.match(/k=([a-z0-9]+)/);if(hk){localStorage.aik=hk[1];history.replaceState(null,'',location.pathname)}var K=localStorage.aik||'',D=null,cur=localStorage.aitab||'sum';
-var TABS=[['sum','요약'],['run','작업'],['rt','루틴'],['ai','AI 목록'],['blk','막힌 일']];
+var TABS=[['sum','요약'],['run','작업'],['rt','루틴'],['ai','AI 목록'],['blk','막힌 일']];function goAg(){location.href='agents.html'}
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function ago(t){if(!t)return'-';var m=Math.round((Date.now()-t)/60000);if(m<1)return'방금';if(m<60)return m+'분 전';if(m<1440)return Math.round(m/60)+'시간 전';return Math.round(m/1440)+'일 전'}
 function hm(t){if(!t)return'-';var d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
@@ -60,7 +60,7 @@ function draw(){var m=document.getElementById('m');if(!D){m.innerHTML='<div clas
  if(cur=='rt'){var R=[];ds.forEach(function(d){(d.루틴||[]).forEach(function(r){r.기기=d.기기;R.push(r)})});R.sort(function(a,b){return (a.다음||9e15)-(b.다음||9e15)});
   h+=R.length?R.map(function(r){return'<div class="card"><div class="row"><span class="t">'+e(r.이름)+'</span><span class="b '+(r.상태=='active'?'on':'off')+'">'+(r.상태=='active'?'켜짐':'꺼짐')+'</span></div><div class="s">'+e(r.기기)+' · 다음 '+hm(r.다음)+'</div></div>'}).join(''):'<div class="empty">루틴 없음</div>'}
  if(cur=='ai'){var ai=최신('AI');if(!ai||!ai.목록){h='<div class="empty">AI 목록 없음</div>'}else{
-  h+='<div class="s" style="margin:0 2px 8px">목록 갱신 '+hm(ai.시각)+' · 총 '+ai.목록.length+'개</div>';
+  h+='<a class="card" style="display:block;text-decoration:none;color:inherit" href="agents.html"><b>AI 에이전트 현황판 열기</b><div class="s">한도 사용량·특성·판정 이유까지 보기</div></a>';h+='<div class="s" style="margin:0 2px 8px">목록 갱신 '+hm(ai.시각)+' · 총 '+ai.목록.length+'개</div>';
   ['막힘','활성','대기','후보','제외','기타'].forEach(function(k){var L=ai.목록.filter(function(x){return x.분류==k});if(!L.length)return;
    var cls={'막힘':'bad','활성':'on','대기':'warn'}[k]||'off';
    h+='<div class="sec"><span class="'+cls+'">'+k+'</span> '+L.length+'</div>'+L.map(function(x){return'<div class="card" onclick="this.classList.toggle(\'open\')"><div class="t">'+e(x.이름)+'</div><div class="s">'+e(x.역할)+'</div><div class="more">'+e(x.상태)+'</div></div>'}).join('')})}}

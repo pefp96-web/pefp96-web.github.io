@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 에이전트 현황</title><meta name="theme-color" content="#111418"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--t:#1b1f24;--s:#6a737d;--ok:#1a7f37;--run:#0b63ce;--bad:#c62828;--warn:#b26a00;--off:#8a939c;--bar:#e9ecef}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2026;--line:#2c333b;--t:#e8eaed;--s:#98a1ab;--ok:#3fb950;--run:#58a6ff;--bad:#f47067;--warn:#d29922;--off:#6e7681;--bar:#2c333b}}
+*{box-sizing:border-box;min-width:0}html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{position:sticky;top:0;background:var(--bg);padding:12px 14px 8px;z-index:2;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1>span{white-space:nowrap;flex:0 0 auto}h1 a,h1 button{font-size:13px;font-weight:400;color:var(--s);background:none;border:0;text-decoration:none;padding:4px}
+.s{color:var(--s);font-size:13px}main{padding:10px 12px 50px;max-width:820px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
+.k{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 4px;cursor:pointer;text-align:center}.k .s{font-size:12px;white-space:nowrap}
+.k.on{outline:2px solid var(--t)}.k .n{font-size:19px;font-weight:700;white-space:nowrap;overflow-wrap:normal}
+.sec{font-size:13px;color:var(--s);margin:16px 2px 6px;display:flex;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.t{font-weight:600}.b{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap;flex:0 0 auto}
+.ok{color:var(--ok)}.half{color:var(--warn)}.bad{color:var(--bad)}.off{color:var(--off)}.run{color:var(--run)}
+.bar{height:7px;background:var(--bar);border-radius:4px;overflow:hidden;margin:6px 0 3px}.bar i{display:block;height:100%;background:var(--run)}
+.bar i.hi{background:var(--bad)}.bar i.mid{background:var(--warn)}
+.more{display:none;margin-top:8px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}.card.open .more{display:block}
+.more div{margin:3px 0}.more b{color:var(--s);font-weight:500;margin-right:6px}
+input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--t);font-size:15px;margin-top:8px}
+.dev{display:flex;gap:6px;flex-wrap:wrap}.dev span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 10px;font-size:13px}
+.empty{color:var(--s);text-align:center;padding:30px 0}
+</style></head><body>
+<header><h1>AI 에이전트 <span><button onclick="load()">새로고침</button><a href="./">작업판</a></span></h1>
+<div class="s" id="upd">불러오는 중</div>
+<input id="q" placeholder="이름·역할 찾기 (예: 영상, 조사, 제미나이)" oninput="draw()"></header>
+<main id="m"></main>
+<script>
+var RELAY='https://script.google.com/macros/s/AKfycbxmU8NAVOnSCDY6Aeb_p9_AVZ_RV7IYMZVcNGLy622N2KvUljVriFORus_oWHIR-6ca/exec';
+var hk=location.hash.match(/k=([a-z0-9]+)/);if(hk){localStorage.aik=hk[1];history.replaceState(null,'',location.pathname)}
+var K=localStorage.aik||'',D=null,F=localStorage.agf||'전체';
+var ORD=['완전','불완전','막힘','제외'],CLS={'완전':'ok','불완전':'half','막힘':'bad','제외':'off'};
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ago(t){if(!t)return'-';var m=Math.round((Date.now()-t)/60000);if(m<1)return'방금';if(m<60)return m+'분 전';if(m<1440)return Math.round(m/60)+'시간 전';return Math.round(m/1440)+'일 전'}
+function hm(t){if(!t)return'-';var d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function devs(){var r=[];for(var n in (D&&D.기기)||{})if(D.기기[n])r.push(D.기기[n]);return r}
+function AI(){var best=null;devs().forEach(function(d){var a=d.AI;if(!a||!a.목록)return;var sc=(a.판||0)*1e13+(a.시각||0);if(!best||sc>best.sc)best={sc:sc,a:a}});return best?best.a:null}
+function cls(x){return ORD.indexOf(x.분류)>=0?x.분류:(/^활성/.test(x.분류)?'완전':/^막힘/.test(x.분류)?'막힘':/^제외/.test(x.분류)?'제외':'불완전')}
+function rs(v){if(!v)return'';var d=new Date(v);return isNaN(d)?String(v):hm(d.getTime())}
+function bar(u){if(!u||u.퍼센트==null)return'';var p=Math.max(0,Math.min(100,u.퍼센트));return'<div class="bar"><i class="'+(p>=80?'hi':p>=50?'mid':'')+'" style="width:'+p+'%"></i></div>'}
+function card(x){var c=cls(x),u=x.사용;
+ return'<div class="card" onclick="this.classList.toggle(\'open\')"><div class="row"><span class="t">'+e(x.이름)+'</span><span class="b '+CLS[c]+'">'+c+'</span></div>'+
+ '<div class="s">'+e(x.역할||x.잘함)+'</div>'+
+ (u?bar(u)+'<div class="s">'+e(u.표시)+(u.초기화?' · 초기화 '+e(rs(u.초기화)):'')+(u.갱신기록?' · 기록 '+e(u.갱신기록):u.갱신?' · '+ago(u.갱신):'')+'</div>':'')+
+ '<div class="more">'+
+ (x.잘함?'<div><b>잘함</b>'+e(x.잘함)+'</div>':'')+(x.못함?'<div><b>못함</b>'+e(x.못함)+'</div>':'')+
+ '<div><b>한도</b>'+e(x.한도초기화||x.한도||'-')+(x.초기화?' ('+e(x.초기화)+')':'')+'</div>'+
+ (x.부르기?'<div><b>부르는 법</b>'+e(x.부르기)+'</div>':'')+(x.계정?'<div><b>계정</b>'+e(x.계정)+'</div>':'')+
+ (x.마지막?'<div><b>마지막 사용</b>'+e(x.마지막)+'</div>':'')+
+ '<div><b>판정 이유</b>'+e(x.이유||x.상태)+'</div>'+(x.맥?'<div><b>맥미니</b>'+e(x.맥)+'</div>':'')+
+ (x.주소?'<div><b>주소</b><a href="https://'+e(x.주소.replace(/^https?:\/\//,''))+'" target="_blank" onclick="event.stopPropagation()">'+e(x.주소)+'</a></div>':'')+
+ '</div></div>'}
+function setF(f){F=f;localStorage.agf=f;draw()}
+function draw(){var m=document.getElementById('m'),a=AI();if(!a){m.innerHTML='<div class="empty">'+(D?'AI 목록 없음':'불러오는 중')+'</div>';return}
+ var L=a.목록,cnt={전체:L.length};L.forEach(function(x){var c=cls(x);cnt[c]=(cnt[c]||0)+1});
+ var h='<div class="grid">'+['전체'].concat(ORD).map(function(k){return'<div class="k '+(F==k?'on':'')+'" onclick="setF(\''+k+'\')"><div class="s">'+k+'</div><div class="n '+(CLS[k]||'')+'">'+(cnt[k]||0)+'</div></div>'}).join('')+'</div>';
+ var run=[];devs().forEach(function(d){var r=(d.작업||[]).filter(function(w){return w.상태=='running'});run.push('<span>'+e(d.기기)+' '+(Date.now()-d.시각<360000?'<b class="ok">켜짐</b>':'<b class="off">꺼짐</b>')+' · Aside 작업 '+r.length+'</span>')});
+ h+='<div class="sec">기기와 Aside 작업</div><div class="dev">'+run.join('')+'</div>';
+ var q=document.getElementById('q').value.trim().toLowerCase();
+ var V=L.filter(function(x){return (F=='전체'||cls(x)==F)&&(!q||(x.이름+' '+x.역할+' '+x.잘함+' '+x.계정).toLowerCase().indexOf(q)>=0)});
+ var U=V.filter(function(x){return x.사용&&x.사용.퍼센트!=null}).sort(function(a,b){return b.사용.퍼센트-a.사용.퍼센트});
+ if(U.length&&!q)h+='<div class="sec"><span>한도 사용량</span><span>'+U.length+'개 측정</span></div>'+U.map(card).join('');
+ var groups=F=='전체'?ORD:[F];
+ groups.forEach(function(g){var G=V.filter(function(x){return cls(x)==g&&(q||!(x.사용&&x.사용.퍼센트!=null))});if(!G.length)return;
+  h+='<div class="sec"><span class="'+CLS[g]+'">'+g+'</span><span>'+G.length+'개</span></div>'+G.map(card).join('')});
+ if(!V.length)h+='<div class="empty">찾는 에이전트 없음</div>';
+ m.innerHTML=h;document.getElementById('upd').textContent='목록 갱신 '+hm(a.시각)+' · '+hm(D.받음)+' 확인 · 카드를 누르면 자세히'}
+function load(){if(!K){document.getElementById('upd').textContent='열쇠가 있는 주소로 한 번 열어 주세요';return}
+ fetch(RELAY+'?k='+K+'&a=data',{cache:'no-store'}).then(function(x){return x.json()}).then(function(r){if(!r.ok){document.getElementById('upd').textContent=r.말;return}
+  r.받음=Date.now();D=r;try{localStorage.aidata=JSON.stringify(r)}catch(er){}draw()}).catch(function(){document.getElementById('upd').textContent='연결 안 됨 · 저장된 화면'})}
+try{D=JSON.parse(localStorage.aidata||'null');if(D)draw()}catch(er){}
+load();setInterval(load,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+</script></body></html>
