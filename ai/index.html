@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI 작업 현황판</title><meta name="theme-color" content="#111418"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--t:#1b1f24;--s:#6a737d;--on:#1a7f37;--run:#0b63ce;--bad:#c62828;--warn:#b26a00}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2026;--line:#2c333b;--t:#e8eaed;--s:#98a1ab;--on:#3fb950;--run:#58a6ff;--bad:#f47067;--warn:#d29922}}
+*{box-sizing:border-box;min-width:0}html,body{overflow-x:hidden}body{margin:0;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);color:var(--t);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{position:sticky;top:0;background:var(--bg);padding:12px 14px 6px;z-index:2;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center}
+h1 small{font-size:12px;color:var(--s);font-weight:400}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--t);border-radius:18px;padding:6px 11px;font-size:13px}
+.card.row{flex-wrap:wrap}
+nav button.on{background:var(--t);color:var(--bg);border-color:var(--t)}
+main{padding:10px 12px 40px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.t{font-weight:600}.s{color:var(--s);font-size:13px}.b{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.run{color:var(--run)}.on{color:var(--on)}.bad{color:var(--bad)}.warn{color:var(--warn)}.off{color:var(--s)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.num{font-size:24px;font-weight:700}.sec{font-size:13px;color:var(--s);margin:14px 2px 6px}
+.more{display:none;margin-top:6px;font-size:14px;white-space:pre-wrap}.card.open .more{display:block}
+.empty{color:var(--s);text-align:center;padding:30px 0}
+#ref{border:0;background:none;color:var(--s);font-size:13px;padding:4px}
+</style></head><body>
+<header><h1>AI 작업 현황판 <button id="ref" onclick="load()">새로고침</button></h1><nav id="tabs"></nav><div class="s" id="upd">불러오는 중</div></header>
+<main id="m"></main>
+<script>
+var RELAY='https://script.google.com/macros/s/AKfycbxmU8NAVOnSCDY6Aeb_p9_AVZ_RV7IYMZVcNGLy622N2KvUljVriFORus_oWHIR-6ca/exec';var hk=location.hash.match(/k=([a-z0-9]+)/);if(hk){localStorage.aik=hk[1];history.replaceState(null,'',location.pathname)}var K=localStorage.aik||'',D=null,cur=localStorage.aitab||'sum';
+var TABS=[['sum','요약'],['run','작업'],['rt','루틴'],['ai','AI 목록'],['blk','막힌 일']];
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ago(t){if(!t)return'-';var m=Math.round((Date.now()-t)/60000);if(m<1)return'방금';if(m<60)return m+'분 전';if(m<1440)return Math.round(m/60)+'시간 전';return Math.round(m/1440)+'일 전'}
+function hm(t){if(!t)return'-';var d=new Date(t);return(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function nav(){document.getElementById('tabs').innerHTML=TABS.map(function(x){return'<button class="'+(x[0]==cur?'on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')}
+function go(id){cur=id;localStorage.aitab=id;nav();draw()}
+function devs(){var r=[];for(var n in (D&&D.기기)||{})if(D.기기[n])r.push(D.기기[n]);return r}
+function alive(d){return Date.now()-d.시각<6*60000}
+function 모든작업(){var r=[];devs().forEach(function(d){(d.작업||[]).forEach(function(w){w.기기=d.기기;r.push(w)})});
+ var seen={};r=r.filter(function(w){if(seen[w.id]){return false}seen[w.id]=1;return true});
+ return r.sort(function(a,b){return (a.상태!='running')-(b.상태!='running')||b.최근-a.최근})}
+function 최신(key){var best=null;devs().forEach(function(d){var v=d[key];if(!v)return;var t=key=='AI'?(v.시각||0):d.시각;if(!best||t>best.t)best={t:t,v:v}});return best?best.v:null}
+function 상태표(w){if(w.상태=='running')return'<span class="b run">진행 중</span>';if(w.중단)return'<span class="b bad">중단</span>';return'<span class="b off">대기</span>'}
+function 작업카드(w){return'<div class="card" onclick="this.classList.toggle(\'open\')"><div class="row"><span class="t">'+e(w.제목)+'</span>'+상태표(w)+'</div>'+
+ '<div class="s">'+e(w.기기)+' · '+e(w.종류)+' · '+ago(w.최근)+(w.보관?' · 보관됨':'')+'</div>'+
+ '<div class="more"><b>지시</b> '+e(w.지시||'-')+'\n\n<b>마지막 답</b> '+e(w.답||'-')+'\n\n<span class="s">'+e(w.모델)+' · 시작 '+hm(w.시작)+' · 끝 '+hm(w.끝)+'</span></div></div>'}
+function draw(){var m=document.getElementById('m');if(!D){m.innerHTML='<div class="empty">불러오는 중</div>';return}
+ var ds=devs(),W=모든작업(),h='';
+ if(cur=='sum'){var run=W.filter(function(w){return w.상태=='running'}),cost=0;ds.forEach(function(d){cost+=d.오늘비용||0});
+  var ai=최신('AI'),cnt={};((ai&&ai.목록)||[]).forEach(function(x){cnt[x.분류]=(cnt[x.분류]||0)+1});var blk=최신('막힌일')||[];
+  h+='<div class="grid"><div class="card"><div class="s">진행 중 작업</div><div class="num run">'+run.length+'</div></div>'+
+   '<div class="card"><div class="s">오늘 사용량(API 환산)</div><div class="num">$'+cost.toFixed(1)+'</div></div>'+
+   '<div class="card" onclick="go(\'ai\')"><div class="s">AI 활성 / 막힘</div><div class="num"><span class="on">'+(cnt['활성']||0)+'</span> / <span class="bad">'+(cnt['막힘']||0)+'</span></div></div>'+
+   '<div class="card" onclick="go(\'blk\')"><div class="s">막힌 일</div><div class="num warn">'+blk.length+'</div></div></div>';
+  h+='<div class="sec">기기</div>';
+  ['맥미니','집PC','노트북'].concat(ds.map(function(d){return d.기기})).filter(function(v,i,a){return a.indexOf(v)==i}).forEach(function(n){
+   var d=ds.filter(function(x){return x.기기==n})[0];
+   h+='<div class="card row"><span class="t">'+e(n)+'</span><span class="s">'+(d?(alive(d)?'<span class="on">켜짐</span> · ':'<span class="off">신호 없음</span> · ')+ago(d.시각)+' · 진행 '+(d.작업||[]).filter(function(w){return w.상태=='running'}).length:'<span class="off">연결 전</span>')+'</span></div>'});
+  h+='<div class="sec">진행 중</div>'+(run.length?run.map(작업카드).join(''):'<div class="card s">지금 도는 작업 없음</div>');
+  h+='<div class="sec">최근 끝난 작업</div>'+W.filter(function(w){return w.상태!='running'&&!w.보관}).slice(0,5).map(작업카드).join('')}
+ if(cur=='run'){h+=W.length?W.map(작업카드).join(''):'<div class="empty">최근 3일 작업 없음</div>'}
+ if(cur=='rt'){var R=[];ds.forEach(function(d){(d.루틴||[]).forEach(function(r){r.기기=d.기기;R.push(r)})});R.sort(function(a,b){return (a.다음||9e15)-(b.다음||9e15)});
+  h+=R.length?R.map(function(r){return'<div class="card"><div class="row"><span class="t">'+e(r.이름)+'</span><span class="b '+(r.상태=='active'?'on':'off')+'">'+(r.상태=='active'?'켜짐':'꺼짐')+'</span></div><div class="s">'+e(r.기기)+' · 다음 '+hm(r.다음)+'</div></div>'}).join(''):'<div class="empty">루틴 없음</div>'}
+ if(cur=='ai'){var ai=최신('AI');if(!ai||!ai.목록){h='<div class="empty">AI 목록 없음</div>'}else{
+  h+='<div class="s" style="margin:0 2px 8px">목록 갱신 '+hm(ai.시각)+' · 총 '+ai.목록.length+'개</div>';
+  ['막힘','활성','대기','후보','제외','기타'].forEach(function(k){var L=ai.목록.filter(function(x){return x.분류==k});if(!L.length)return;
+   var cls={'막힘':'bad','활성':'on','대기':'warn'}[k]||'off';
+   h+='<div class="sec"><span class="'+cls+'">'+k+'</span> '+L.length+'</div>'+L.map(function(x){return'<div class="card" onclick="this.classList.toggle(\'open\')"><div class="t">'+e(x.이름)+'</div><div class="s">'+e(x.역할)+'</div><div class="more">'+e(x.상태)+'</div></div>'}).join('')})}}
+ if(cur=='blk'){var B=최신('막힌일')||[];h+=B.length?B.map(function(x){var p=x.split(' | ');return'<div class="card" onclick="this.classList.toggle(\'open\')"><div class="t">'+e(p[1]||x)+'</div><div class="s">'+e(p[0])+'</div><div class="more">'+e(p.slice(2).join('\n'))+'</div></div>'}).join(''):'<div class="empty">막힌 일 없음</div>'}
+ m.innerHTML=h}
+function show(r){D=r;var t=0;devs().forEach(function(d){t=Math.max(t,d.시각)});document.getElementById('upd').textContent='마지막 신호 '+ago(t)+' · '+hm(r.받음||Date.now())+' 확인';draw()}
+function load(){if(!K){document.getElementById('upd').textContent='열쇠가 있는 주소로 한 번 열어 주세요';return}
+ document.getElementById('upd').textContent+=' · 갱신 중';
+ fetch(RELAY+'?k='+K+'&a=data',{cache:'no-store'}).then(function(x){return x.json()}).then(function(r){if(!r.ok){document.getElementById('upd').textContent=r.말;return}
+  r.받음=Date.now();try{localStorage.aidata=JSON.stringify(r)}catch(e){}show(r)})
+ .catch(function(){document.getElementById('upd').textContent='연결 안 됨 · 저장된 화면 표시 중'})}
+try{var c=JSON.parse(localStorage.aidata||'null');if(c)show(c)}catch(e){}nav();load();setInterval(load,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
+</script></body></html>
